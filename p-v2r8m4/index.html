@@ -10,7 +10,7 @@ body{background:var(--paper);color:var(--ink);font:16px/1.4 Inter,-apple-system,
 .hero{position:relative;overflow:hidden;color:#F3EEE6;background:radial-gradient(120% 90% at 100% 0%,#24606B 0%,transparent 55%),linear-gradient(165deg,var(--deep2),var(--deep) 70%);padding:calc(env(safe-area-inset-top) + 20px) 22px 26px;border-radius:0 0 28px 28px;box-shadow:0 18px 40px -20px rgba(14,38,46,.55)}
 .arcs{position:absolute;right:-90px;top:-70px;width:300px;height:300px;opacity:.22;pointer-events:none}
 .top{display:flex;justify-content:space-between;align-items:center;height:24px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,238,230,.62)}
-.logo{width:24px;height:24px}
+.logo{height:24px;width:auto;display:block}
 .date{margin-top:38px;font-size:13px;color:var(--brass);letter-spacing:.04em}
 h1{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:38px;line-height:1.08;letter-spacing:-.015em;margin-top:6px}
 h1 em{font-style:normal;font-weight:600}
@@ -46,7 +46,7 @@ h1 em{font-style:normal;font-weight:600}
 </style></head><body><div class="wrap" id="m">
 <section class="hero">
 <svg class="arcs" viewBox="0 0 300 300" fill="none" stroke="#F3EEE6" stroke-width="1"><circle cx="150" cy="150" r="140"/><circle cx="150" cy="150" r="112"/><circle cx="150" cy="150" r="84" stroke-dasharray="3 7"/><circle cx="150" cy="150" r="56"/><path d="M10 150h280M150 10v280" stroke-opacity=".5"/></svg>
-<div class="top"><span class="logo" aria-hidden="true"></span><span id="biz">Winterhalter</span></div>
+<div class="top"><img class="logo" src="launchriot-mark.svg" alt="LaunchRiot" height="24"><span id="biz">Winterhalter</span></div>
 <div class="date s" style="animation-delay:.15s" id="dt"></div>
 <h1 class="s" style="animation-delay:.3s" id="g"></h1>
 <p class="line s" style="animation-delay:.8s">When a machine stops, a kitchen stops. Here’s who needs you today.</p>
