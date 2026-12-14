@@ -2,7 +2,7 @@
 (function(){'use strict';const W=window.WN;if(!W)return;const {S,api,esc,toast}=W;
 const E=encodeURIComponent,P=(p)=>api(p,{method:'POST'});
 const clean=t=>String(t||'').replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,' ').replace(/[#.@]?[\w-]+(?:[\s,:>+~.#\w()-]*)\{[^{}]*\}/g,' ').replace(/[ \t]+/g,' ').trim();
-const fd=v=>{if(!v)return '';const d=new Date(v);return isNaN(d)?'':d.toLocaleString([],{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const fd=v=>{if(!v)return '';const d=new Date(v);return isNaN(d)?'':d.toLocaleString('en-GB',{timeZone:'Asia/Dubai',weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 window.WN_clean=clean;
 let cur=null;
@@ -51,5 +51,16 @@ document.addEventListener('click',async ev=>{if(!ev.target.closest('[data-vip-sa
 // ---- deep link #/inbox/<ref> opens the email ----
 function deep(){const m=(location.hash||'').match(/^#\/inbox\/([^?&]+)/);if(m&&window.WN_openEmail&&S.authed){const r=decodeURIComponent(m[1]);history.replaceState(null,'','#/inbox');W.render&&W.render();window.WN_openEmail(r)}else if(m&&!S.authed)setTimeout(deep,800)}
 window.addEventListener('hashchange',deep);setTimeout(deep,600);
+
+// ---- Recent emails (Home card) + email search helper. Shows every recent email, including low-priority ones such as login codes. ----
+const R={items:null,busy:false,t:0};
+async function rload(force){if(R.busy||!S.authed)return;if(!force&&R.items&&Date.now()-R.t<20000)return;R.busy=true;try{const r=await api('/mail/items?limit=50&all=true');R.items=r.items||[];R.t=Date.now()}catch(e){R.items=R.items||[]}R.busy=false;const h=location.hash||'';if(h===''||h==='#'||h==='#/'||h.startsWith('#/home'))W.render()}
+const dub=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' Dubai'};
+window.WN_recentMail=function(){if(!S.authed)return '';if(R.items===null){rload();return '<div class="card"><h2>Recent emails</h2><div class="empty">Loading…</div></div>'}
+ const L=R.items.slice(0,8);
+ return '<div class="card" data-recent-mail><h2>Recent emails</h2><p class="mut sm">Newest first, everything that arrives, including login codes. Tap one to read it in full.</p>'+(L.length?L.map(m=>'<a class="item srhit" href="#/home" data-email="'+esc(m.ref)+'"><div class="t">'+esc(m.subject||'(no subject)')+'</div><div class="mut sm">'+esc(m.from_name||m.from_addr||'')+(m.from_name&&m.from_addr?' &lt;'+esc(m.from_addr)+'&gt;':'')+' · '+esc(dub(m.date))+'</div><div class="sm">'+esc(clean(m.preview).slice(0,200))+'</div></a>').join('')+'<p style="margin:10px 0 0"><a class="btn alt sm" href="#/inbox">See all recent emails ('+R.items.length+')</a></p>':'<div class="empty">No emails yet.</div>')+'</div>'};
+setInterval(()=>{if(!document.hidden&&S.authed){const h=location.hash||'';if(h===''||h==='#'||h==='#/'||h.startsWith('#/home'))rload(true);else if(h.startsWith('#/inbox')&&!D.busy){D.items=null;load()}}},30000);
+window.WN_searchMail=async function(q){const ws=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return [];try{const r=await api('/mail/items?limit=200&all=true');return (r.items||[]).filter(m=>{const t=(String(m.subject||'')+' '+(m.from_name||'')+' '+(m.from_addr||'')+' '+clean(m.preview)).toLowerCase();return ws.every(w=>t.includes(w))}).slice(0,25)}catch(e){return []}};
+window.WN_mailHit=m=>'<a class="item srhit" href="#/search" data-email="'+esc(m.ref)+'"><div class="t">'+esc(m.subject||'(no subject)')+'</div><div class="mut sm">'+esc(m.from_name||m.from_addr||'')+' · '+esc(dub(m.date))+'</div><div class="sm">'+esc(clean(m.preview).slice(0,200))+'</div></a>';
 W.view('inbox','Inbox',()=>vInbox()+vipCard(),'tasks');
 })();

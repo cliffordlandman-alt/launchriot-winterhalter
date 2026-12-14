@@ -58,7 +58,7 @@ window.WN_HOME2=function(D,X){
  if(!D.home){
   if(D.loaded&&D.homeErr&&!retried&&!rTimer){rTimer=setTimeout(()=>{retried=true;rTimer=null;X.refresh()},10000)}
   const msg=D.loaded&&D.homeErr?'<div class="calm"><i></i><span>Today’s list will appear here shortly.</span></div>':'<div class="ph"></div><div class="ph"></div>';
-  return `<div class="v2">${hero('<div class="ph s"></div>')}<div class="lab">Needs you</div>${msg}</div>`+qn}
+  return `<div class="v2">${hero('<div class="ph s"></div>')}<div class="lab">Needs you</div>${msg}</div>`+qn+`${window.WN_recentMail?window.WN_recentMail():''}`}
  const h=D.home,c=h.counts||{},P=people(h,D.days),nm=arr(h.meetings_today).length||c.meetings_today||0,nw=arr(h.replies_waiting).length;
  const gl=`<div class="gl s" style="animation-delay:1.3s"><div><b>${P.np}</b>${P.np===1?'person needs':'people need'} you</div><div><b>${nm}</b>${nm===1?'meeting':'meetings'} today</div><div><b>${nw}</b>${nw===1?'message':'messages'} waiting</div></div>`;
  const other=(c.tasks_due_today||0)+(c.overdue_tasks||0)+(c.followups_due_today||0)+(c.overdue_followups||0)+(c.pending_decisions||0);
@@ -76,6 +76,6 @@ window.WN_HOME2=function(D,X){
  below+=X.sect('Coming up this week',h.upcoming_meetings,m=>`<div class="item"><div class="t">${esc(W.dl(m.starts_at))} ${esc(W.tm(m.starts_at))} · ${esc(m.title||'(no title)')}</div></div>`);
  below+=X.sect('Decisions waiting',h.pending_decisions,t=>`<div class="item"><div class="t">${esc(t.title)}</div></div>`);
  below+=X.sect('Active projects',h.active_projects,p=>`<a class="item srhit" href="#/projects"><div class="t">${esc(p.name)}</div><div class="mut sm">${p.open_tasks||0} open tasks</div></a>`);
- const out=`<div class="v2">${hero(gl)}<div class="lab s" style="animation-delay:1.7s">Needs you</div>${P.L.map(card).join('')}${calmEl}</div><div class="v2rest">${qn}${below}</div>`;
+ const out=`<div class="v2">${hero(gl)}<div class="lab s" style="animation-delay:1.7s">Needs you</div>${P.L.map(card).join('')}${calmEl}</div><div class="v2rest">${qn}${window.WN_recentMail?window.WN_recentMail():''}${below}</div>`;
  stopAnim();return out};
 })();
