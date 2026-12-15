@@ -36,8 +36,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
 const D={items:null,all:false,busy:false};
 async function load(){if(D.busy||!S.authed)return;D.busy=true;try{const r=await api('/mail/items?limit=100'+(D.all?'&all=true':''));D.items=r.items||[]}catch(e){D.items=D.items||[]}D.busy=false;if((location.hash||'').startsWith('#/inbox'))W.render()}
 window.WN_inboxReload=load;
+// ---- Check now: forces an immediate Gmail check (POST /mail/check), then reloads the list ----
+const C={busy:false,msg:''};
+async function checkNow(){if(C.busy||!S.authed)return;C.busy=true;C.msg='Checking…';W.render&&W.render();
+ try{const r=await P('/mail/check');const n=(r&&+r.added)||0;C.msg=r&&r.checked===false?'Could not reach Gmail just now. Showing the last check.':n>0?n+' new email'+(n===1?'':'s'):'Updated just now'}
+ catch(e){C.msg=e&&e.status===429?'Checked a moment ago. Try again in a few seconds.':'Could not check now. Please try again.'}
+ D.busy=false;D.items=null;try{await load()}catch(e){}
+ R.items=null;C.busy=false;if((location.hash||'').startsWith('#/inbox'))W.render&&W.render()}
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-mv-check]')){ev.preventDefault();checkNow()}});
+// Pull-down / page reload on the Inbox forces the same check once, after sign-in.
+(function(){let t='';try{t=(performance.getEntriesByType('navigation')[0]||{}).type||''}catch(e){}if(t!=='reload')return;let n=0;
+ const go=()=>{if(!(location.hash||'').startsWith('#/inbox'))return;if(S.authed){checkNow();return}if(n++<40)setTimeout(go,500)};setTimeout(go,300)})();
 function vInbox(){if(D.items===null)load();const L=D.items||[];
- return '<div class="vh"><h1>Inbox</h1><p class="mut">Recent emails. Click one to read it in full.</p></div><div class="row seg"><button class="btn sm '+(D.all?'alt':'')+'" data-mv-f="0">Important</button><button class="btn sm '+(D.all?'':'alt')+'" data-mv-f="1">All, including newsletters</button></div><div class="card">'
+ return '<div class="vh"><h1>Inbox</h1><div class="row" style="gap:10px;align-items:center;margin:6px 0 4px"><button class="btn" data-mv-check'+(C.busy?' disabled':'')+' style="min-height:44px">'+(C.busy?'Checking…':'Check now')+'</button><span class="mut sm" role="status" aria-live="polite">'+esc(C.msg)+'</span></div>'+'<p class="mut">Recent emails. Click one to read it in full.</p></div><div class="row seg"><button class="btn sm '+(D.all?'alt':'')+'" data-mv-f="0">Important</button><button class="btn sm '+(D.all?'':'alt')+'" data-mv-f="1">All, including newsletters</button></div><div class="card">'
   +(!S.authed?'<div class="empty">Sign in to see your inbox.</div>':D.items===null?'<div class="empty">Loading…</div>':!L.length?'<div class="empty">No emails yet.</div>':L.map(m=>'<a class="item srhit" href="#/inbox" data-email="'+esc(m.ref)+'"><div class="t">'+(m.needs_owner&&m.status!=='resolved'?'● ':'')+esc(m.subject||'(no subject)')+'</div><div class="mut sm">'+esc(m.from_name||m.from_addr||'')+(m.from_name&&m.from_addr?' &lt;'+esc(m.from_addr)+'&gt;':'')+' · '+esc(fd(m.date))+(m.draft_id?' · reply drafted':'')+(m.status==='resolved'?' · done':'')+' · <span class="pill">'+(m.work?'Work':'Personal')+'</span> <button class="btn alt sm" data-mv-cls="'+(m.work?'personal':'work')+'" data-s="'+esc(m.from_addr||'')+'">'+(m.work?'Mark Personal':'Mark Work')+'</button></div><div class="sm">'+esc(clean(m.preview).slice(0,160))+'</div></a>').join(''))+'</div>'}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-mv-f]');if(b){D.all=b.dataset.mvF==='1';D.items=null;W.render()}});
 // ---- VIP senders editor ----
