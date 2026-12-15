@@ -40,7 +40,7 @@ window.WN_inboxReload=load;
 const C={busy:false,msg:''};
 async function checkNow(){if(C.busy||!S.authed)return;C.busy=true;C.msg='Checking…';W.render&&W.render();
  try{const r=await P('/mail/check');const n=(r&&+r.added)||0;C.msg=r&&r.checked===false?'Could not reach Gmail just now. Showing the last check.':n>0?n+' new email'+(n===1?'':'s'):'Updated just now'}
- catch(e){C.msg=e&&e.status===429?'Checked a moment ago. Try again in a few seconds.':'Could not check now. Please try again.'}
+ catch(e){C.msg=eC.msg=e&&e.status===429?'Checked a moment ago. Try again in a few seconds.':C.msg=e&&e.status===429?'Checked a moment ago. Try again in a few seconds.':e.status===429?'Checked a moment ago. Try again in a few seconds.':eC.msg=e&&e.status===429?'Checked a moment ago. Try again in a few seconds.':C.msg=e&&e.status===429?'Checked a moment ago. Try again in a few seconds.':e.status===409?'No mailbox is connected yet.':'Could not check now. Please try again.'}
  D.busy=false;D.items=null;try{await load()}catch(e){}
  R.items=null;C.busy=false;if((location.hash||'').startsWith('#/inbox'))W.render&&W.render()}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-mv-check]')){ev.preventDefault();checkNow()}});
